@@ -1,0 +1,10 @@
+bin/
+obj/
+app/
+releases/
+Data/
+Estacao_LumeStationOSBuilder.cmd
+*.vhdx
+*.iso
+*.pdb
+*.log

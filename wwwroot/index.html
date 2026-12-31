@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LumeStation OS Builder</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🎮</div>
+        <div>
+          <h1>LumeStation OS Builder <span class="ver-pill" id="app-ver">v1.0.0</span></h1>
+          <p>Crie um Dual Boot Gaming exclusivo para jogar — sem formatar e mantendo o Windows da família intacto!</p>
+        </div>
+      </div>
+      <div class="sys-pills" id="sys-pills">
+        <span class="pill" id="pill-admin">⏳ Verificando...</span>
+        <span class="pill" id="pill-fw">UEFI</span>
+        <span class="pill" id="pill-gpu">GPU</span>
+        <span class="pill" id="pill-ram">RAM</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="vhdx">⚡ Dual Boot VHDX (Sem Formatar)</button>
+      <button class="tab-btn" data-tab="iso">💿 Gerador de ISO / Pendrive</button>
+      <button class="tab-btn" data-tab="boot">🔀 Gerenciador de Boot (Dual Boot)</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- TAB 1: VHDX DUAL BOOT -->
+      <section id="tab-vhdx" class="tab-pane">
+        <div class="hero-banner">
+          <div>
+            <strong>🛡️ 100% Seguro, Sem Reparticionar o SSD e Reversível em 1 Clique</strong>
+            <p>Cria <code>LumeStationOS.vhdx</code> no SSD escolhido, injeta os drivers da sua placa/rede/som automaticamente, pré-instala o LumeStation como Shell de Console (sem <code>explorer.exe</code>) e adiciona <strong>LumeStation OS (Console Gaming)</strong> no menu real de Dual Boot do Windows — mantendo Game Pass, Anti-Cheats, DLSS/Frame Gen e Recomps 100% compatíveis!</p>
+          </div>
+          <button class="btn-ghost" id="btn-ms-iso">⬇ Baixar ISO Oficial Microsoft</button>
+        </div>
+
+        <div class="grid-2">
+          <!-- Card 1: ISO & Edition -->
+          <div class="card">
+            <h3>1. ISO Oficial do Windows 10 / 11</h3>
+            <div class="input-row">
+              <input id="vhdx-iso-path" type="text" placeholder="Selecione a ISO oficial da Microsoft (Win11 / Win10)..." readonly />
+              <button id="btn-pick-iso" class="btn-primary">📂 Escolher ISO</button>
+            </div>
+            <div id="iso-inspect-note" class="hint">Dica: Para Dual Boot nativo via VHDX, a Microsoft exige edição <strong>Pro, Enterprise ou Education</strong> (em edições Home use a aba <em>Gerador de ISO / Pendrive</em>).</div>
+            <label class="field-label" for="vhdx-edition">Edição do Windows dentro da ISO</label>
+            <select id="vhdx-edition" disabled>
+              <option value="1">Selecione uma ISO primeiro...</option>
+            </select>
+
+            <h3 style="margin-top:16px;">2. Onde salvar o LumeStation OS (VHDX)</h3>
+            <div class="grid-2-tight">
+              <div>
+                <label class="field-label" for="vhdx-drive">Unidade NTFS (SSD recomendado)</label>
+                <select id="vhdx-drive"></select>
+              </div>
+              <div>
+                <label class="field-label" for="vhdx-size">Tamanho máximo do VHDX (Dinâmico)</label>
+                <select id="vhdx-size">
+                  <option value="48">48 GB (Enxuto — usa ~14 GB inicial)</option>
+                  <option value="64" selected>64 GB (Recomendado — usa ~15 GB inicial)</option>
+                  <option value="96">96 GB (Folga p/ Pagefile + Shaders)</option>
+                  <option value="128">128 GB (Espaço extra p/ mods e apps)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2-tight" style="margin-top:10px;">
+              <div>
+                <label class="field-label" for="vhdx-boot-name">Nome na Tela de Dual Boot</label>
+                <input id="vhdx-boot-name" type="text" value="LumeStation OS (Console Gaming)" />
+              </div>
+              <div>
+                <label class="field-label" for="vhdx-user">Conta Local Automática (Sem Senha)</label>
+                <input id="vhdx-user" type="text" value="LumeGamer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: LumeStation Payload & Gaming Tweaks -->
+          <div class="card">
+            <h3>3. Origem do LumeStation &amp; Otimizações Gaming</h3>
+            <div class="input-row">
+              <input id="vhdx-lume-dir" type="text" placeholder="Pasta do LumeStation (detectada automaticamente)..." />
+              <button id="btn-pick-lume-dir" class="btn-ghost">📁 Pasta</button>
+            </div>
+            <label class="check-row">
+              <input id="chk-dl-lume" type="checkbox" />
+              <span><strong>Baixar última Release do GitHub</strong> (<code>Pegazuswarri0R/LumeStation</code>) em vez da pasta local</span>
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="check-row">
+              <input id="chk-drivers" type="checkbox" checked />
+              <span><strong>🎮 Auto-Injetar GPU Física (NVIDIA/AMD/Intel) + Runtimes Gaming</strong> — Pré-instala <strong>somente a GPU física</strong> (zero rede/NDIS/VPN!) + <strong>Vulkan, Visual C++ e DirectX</strong> para jogos abrirem já no 1º boot!</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-shell" type="checkbox" checked />
+              <span><strong>🎮 Entrar Direto no LumeStation (Sem Explorer)</strong> — Modo Console OS Real com atalho <code>Ctrl+Alt+Shift+D</code> p/ área de trabalho</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-debloat" type="checkbox" checked />
+              <span><strong>🧹 Debloat Gaming Seguro</strong> — Remove OneDrive, Copilot, Widgets, Telemetria e bloat (mantém Xbox Game Pass, Store e Anti-Cheats!)</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-perf" type="checkbox" checked />
+              <span><strong>⚡ Desempenho Máximo + HAGS + Prioridade de Jogos</strong> — Plano Ultimate Performance + GPU Scheduling</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-etw" type="checkbox" checked />
+              <span><strong>📊 Liberar Overlay FPS Zero-Injeção (ETW)</strong> — FPS sem MSI Afterburner / RivaTuner desde o 1º boot!</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-qr" type="checkbox" checked />
+              <span><strong>⚡ Hibernação S4 para Quick Resume Híbrido</strong> — Pronto para pausar e hibernar jogos</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-pagefile" type="checkbox" checked />
+              <span><strong>🧠 Memória Virtual Automática Segura</strong> — Evita alertas de paginação temporária em VHDX dinâmico</span>
+            </label>
+            <label class="check-row">
+              <input id="chk-default-boot" type="checkbox" />
+              <span>Definir <strong>LumeStation OS</strong> como sistema padrão no boot (desmarcado = mantém o Windows da família como padrão!)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-build-vhdx" class="btn-primary big">🚀 Criar LumeStation OS (Dual Boot VHDX)</button>
+          <button id="btn-cancel-build" class="btn-danger hidden">✕ Cancelar</button>
+          <span class="hint" id="vhdx-ready-hint">Faz backup automático do BCD antes de criar a entrada de Dual Boot.</span>
+        </div>
+      </section>
+
+      <!-- TAB 2: ISO / USB BUILDER -->
+      <section id="tab-iso" class="tab-pane hidden">
+        <div class="hero-banner">
+          <div>
+            <strong>💿 Gerador de ISO / Pendrive Customizado do LumeStation OS</strong>
+            <p>Ideal para instalar o <strong>LumeStation OS em uma partição real do SSD</strong>, em <strong>PCs com licença Windows Home</strong>, ou em outro PC/Portátil (ROG Ally, Legion Go, MSI Claw). Gera <code>autounattend.xml</code> + <code>$OEM$</code> + LumeStation + Otimizações Gaming prontos!</p>
+          </div>
+          <span class="pill" id="pill-oscdimg">oscdimg: verificando...</span>
+        </div>
+
+        <div class="card">
+          <h3>Configuração da ISO / Pendrive</h3>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">ISO Oficial do Windows 10 / 11</label>
+              <div class="input-row">
+                <input id="iso-src-path" type="text" placeholder="Selecione a ISO oficial da Microsoft..." readonly />
+                <button id="btn-iso-pick-src" class="btn-primary">📂 ISO</button>
+              </div>
+              <label class="field-label" style="margin-top:12px;">Pasta de Saída</label>
+              <div class="input-row">
+                <input id="iso-out-dir" type="text" placeholder="Padrão: Área de Trabalho\LumeStation-OS-ISO" />
+                <button id="btn-iso-pick-out" class="btn-ghost">📁 Saída</button>
+              </div>
+            </div>
+            <div>
+              <label class="check-row" style="margin-top:18px;">
+                <input id="chk-iso-bypass" type="checkbox" checked />
+                <span><strong>🔓 Bypass TPM 2.0 / Secure Boot / RAM</strong> — Permite instalar em qualquer PC gamer</span>
+              </label>
+              <label class="check-row">
+                <input id="chk-iso-drivers" type="checkbox" checked />
+                <span><strong>🎮 Embutir Driver Físico da GPU (NVIDIA/AMD/Intel — Sem NDIS/VPN)</strong> (<code>$OEM$\$1\LumeDrivers</code>)</span>
+              </label>
+              <p class="hint" style="margin-top:10px;">As demais opções Gaming (LumeStation como Shell, Debloat, ETW FPS, Quick Resume, Pagefile e conta local) seguem as caixas marcadas na aba <strong>Dual Boot VHDX</strong>.</p>
+            </div>
+          </div>
+
+          <div class="action-bar" style="margin-top:14px;">
+            <button id="btn-build-iso" class="btn-primary big">💿 Gerar LumeStation OS (ISO / Pasta Bootável)</button>
+            <button id="btn-open-iso-out" class="btn-ghost hidden">📂 Abrir Pasta Gerada</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BOOT MANAGER & MAINTENANCE -->
+      <section id="tab-boot" class="tab-pane hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head-row">
+              <h3>🔀 Entradas Reais do Menu de Dual Boot (BCD)</h3>
+              <button id="btn-bcd-refresh" class="btn-ghost compact">↻ Atualizar</button>
+            </div>
+            <div id="bcd-entries" class="bcd-list">Carregando entradas do Windows Boot Manager...</div>
+
+            <div class="divider"></div>
+            <div class="boot-settings-row">
+              <div>
+                <label class="field-label" for="bcd-timeout">Tempo na Tela de Escolha (segundos)</label>
+                <div class="input-row">
+                  <input id="bcd-timeout" type="number" min="3" max="60" value="10" style="max-width:100px;" />
+                  <button id="btn-bcd-timeout" class="btn-ghost compact">Salvar Tempo</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Estilo do Menu de Boot</label>
+                <div class="input-row">
+                  <button id="btn-bcd-graphical" class="btn-ghost compact">🎨 Gráfico (Azul Moderno)</button>
+                  <button id="btn-bcd-legacy" class="btn-ghost compact">⚡ Clássico (Rápido)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🧰 Manutenção do LumeStation OS &amp; Backups BCD</h3>
+            <div id="vhdx-detected-box" class="hint-box">Verificando arquivos <code>LumeStationOS.vhdx</code> nos seus SSDs...</div>
+
+            <div class="maint-actions">
+              <button id="btn-vhdx-audit" class="btn-primary" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);">🔬 Auditoria Completa do VHDX (GPU / Vulkan / VC++ / DX / Pagefile / Crashes)</button>
+              <button id="btn-vhdx-inject-gpu" class="btn-primary" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">🎮 Auto-Reparo Gaming (GPU + Vulkan + VC++ + DirectX + Pagefile)</button>
+              <button id="btn-vhdx-update-lume" class="btn-primary">🔄 Atualizar LumeStation dentro do VHDX (Sem Reiniciar)</button>
+              <button id="btn-vhdx-migrate-data" class="btn-primary" style="background:linear-gradient(135deg,#10b981,#0ea5e9);">📦 Migrar Minhas Configs, Jogos, Capas &amp; Tools p/ o VHDX</button>
+              <button id="btn-vhdx-logs" class="btn-ghost">🩺 Ver Logs Brutos de Instalação (Panther)</button>
+              <button id="btn-bcd-backup" class="btn-ghost">💾 Criar Backup do BCD Agora</button>
+              <button id="btn-vhdx-uninstall" class="btn-danger">🗑 Remover LumeStation OS (Reverter Dual Boot)</button>
+            </div>
+
+            <h3 style="margin-top:16px;">🗂 Backups Salvos do BCD</h3>
+            <div id="bcd-backups" class="backup-list">Nenhum backup salvo ainda.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Progress & Console Log Drawer (always visible when building or after build) -->
+      <section class="progress-panel" id="progress-panel">
+        <div class="prog-head">
+          <strong id="prog-stage">Pronto para construir o LumeStation OS</strong>
+          <span id="prog-pct" class="ver-pill">0%</span>
+        </div>
+        <div class="prog-track"><div id="prog-fill" class="prog-fill" style="width:0%"></div></div>
+        <small id="prog-detail" class="hint">Selecione a ISO oficial do Windows e clique em Criar para acompanhar o progresso passo a passo.</small>
+        <pre id="build-log" class="build-log">[LumeStation OS Builder] Aguardando comando...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
