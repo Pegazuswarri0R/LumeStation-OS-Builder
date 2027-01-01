@@ -824,12 +824,73 @@ Write-Output $letter
             //    are pre-staged inside VHDX:\LumeStation\Data\tools\ so ZERO features ever ask for downloads in LS OS!
             await SyncHostToolsToVhdxAsync(dstDataDir, vhdxRoot, ct);
 
-            // 8. Final 10-point readiness verification printed in the log!
+            // 8. Always verify/repair Winlogon\Shell inside VHDX user profiles so LumeStation OS boots
+            //    directly into LumeStation (Console Shell Mode) instead of falling back to Windows Explorer!
+            await EnsureVhdxShellModeEnforcedAsync(vhdxRoot, ct);
+
+            // 9. Final readiness verification printed in the log!
             LogVhdxReadinessSummary(vhdxRoot, dstDataDir);
         }
         catch (Exception ex)
         {
             Log($"⚠ Aviso na ponte de jogos do host: {ex.Message}");
+        }
+    }
+
+    private async Task EnsureVhdxShellModeEnforcedAsync(string vhdxRoot, CancellationToken ct)
+    {
+        try
+        {
+            var osDir = Path.Combine(vhdxRoot, "LumeStation", "OS");
+            bool hasPending =
+                File.Exists(Path.Combine(osDir, "pending-gaming-setup.flag")) ||
+                File.Exists(Path.Combine(osDir, "pending-cpusensor-setup.flag"));
+
+            string desiredShell = hasPending
+                ? @"C:\LumeStation\OS\LumeOS-ShellBoot.cmd"
+                : @"C:\LumeStation\LumeStation.exe --console-os --shell-mode";
+
+            // Always keep LumeOS-ShellBoot.cmd updated in case a pending setup is scheduled
+            if (hasPending)
+            {
+                Directory.CreateDirectory(osDir);
+                await File.WriteAllTextAsync(Path.Combine(osDir, "LumeOS-ShellBoot.cmd"),
+                    PayloadGeneratorService.GenerateShellBootWrapperCmd(), Encoding.ASCII, ct);
+            }
+
+            var usersDir = Path.Combine(vhdxRoot, "Users");
+            if (!Directory.Exists(usersDir)) return;
+
+            foreach (var uDir in Directory.GetDirectories(usersDir))
+            {
+                var uName = Path.GetFileName(uDir);
+                if (uName.Equals("Public", StringComparison.OrdinalIgnoreCase) ||
+                    uName.Equals("Default", StringComparison.OrdinalIgnoreCase) ||
+                    uName.Equals("Default User", StringComparison.OrdinalIgnoreCase) ||
+                    uName.Equals("All Users", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var ntuser = Path.Combine(uDir, "NTUSER.DAT");
+                if (!File.Exists(ntuser)) continue;
+
+                var ld = await SystemProbeService.RunProcessAsync("reg.exe", $"load HKLM\\LUME_VHDX_SHELL \"{ntuser}\"", null, ct);
+                if (ld.ExitCode != 0) continue;
+                try
+                {
+                    await SystemProbeService.RunProcessAsync("reg.exe",
+                        $"add \"HKLM\\LUME_VHDX_SHELL\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\" /v Shell /t REG_SZ /d \"{desiredShell}\" /f",
+                        null, ct);
+                    Log($"✅ Boot direto em Modo Console OS garantido para '{uName}': Shell → {desiredShell}");
+                }
+                finally
+                {
+                    await SystemProbeService.RunProcessAsync("reg.exe", "unload HKLM\\LUME_VHDX_SHELL", null, ct);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"⚠ Aviso ao verificar Winlogon\\Shell no VHDX: {ex.Message}");
         }
     }
 

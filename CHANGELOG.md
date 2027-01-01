@@ -4,6 +4,14 @@ Registro oficial de versões e melhorias do **LumeStation OS Builder**.
 
 ---
 
+## [v1.0.1] — 2027-01-01
+
+### 🔧 Correções Críticas de Boot em Modo Console OS
+- **Corrigido bug de aspas do PowerShell 5.1 ao gravar `Winlogon\Shell` (`PayloadGeneratorService.cs`):** substituído o antigo `reg add ... /d '""C:\LumeStation\LumeStation.exe"" ...'` por `Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name 'Shell' -Value 'C:\LumeStation\LumeStation.exe --console-os --shell-mode'` nos 3 pontos de configuração (`Install-CpuSensor-Live.ps1`, `Install-Gaming-Essentials.ps1` e `FirstLogon-LumeOS.ps1`). Isso elimina o erro em que as aspas eram perdidas pelo PowerShell 5.1 e o Windows caía de volta no `explorer.exe` tradicional em vez de iniciar direto no LumeStation.
+- **Reforço automático do Modo Shell durante atualizações do VHDX (`VhdxBuilderService.cs`):** ao clicar em **"Atualizar LumeStation dentro do VHDX (Sem Reiniciar)"**, o novo passo `EnsureVhdxShellModeEnforcedAsync` carrega offline o `NTUSER.DAT` de cada perfil dentro do VHDX e garante que `Winlogon\Shell` aponte corretamente para `LumeOS-ShellBoot.cmd` (quando há setup pendente) ou diretamente para `C:\LumeStation\LumeStation.exe --console-os --shell-mode`.
+
+---
+
 ## [v1.0.0] — 2026-12-31
 
 ### 🎉 Lançamento Inicial Oficial

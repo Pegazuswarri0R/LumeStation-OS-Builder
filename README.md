@@ -1,7 +1,7 @@
 # 🎮 LumeStation OS Builder
 
 <p align="center">
-  <strong>Versão atual:</strong> <code>v1.0.0</code> · <strong>Criado por:</strong> <code>Pegazuswarri0R</code> · <strong>Licença:</strong> MIT
+  <strong>Versão atual:</strong> <code>v1.0.1</code> · <strong>Criado por:</strong> <code>Pegazuswarri0R</code> · <strong>Licença:</strong> MIT
 </p>
 
 Criador oficial de **Dual Boot Gaming (VHDX sem formatar)** e **ISO / Pendrive Customizado** para transformar uma instalação limpa do Windows 10/11 no **LumeStation OS** — um sistema operacional dedicado exclusivamente para jogar (estilo console/SteamOS), mantendo o Windows principal da sua família/trabalho **100% intacto e separado**!
@@ -9,13 +9,13 @@ Criador oficial de **Dual Boot Gaming (VHDX sem formatar)** e **ISO / Pendrive C
 ---
 
 ## 📦 Download & Requisitos
-1. Baixe **`LumeStation-OS-Builder-v1.0.0-Portable-win-x64.zip`** na aba **Releases**.
+1. Baixe **`LumeStation-OS-Builder-v1.0.1-Portable-win-x64.zip`** na aba **Releases**.
 2. Extraia em qualquer pasta e execute **`LumeStationOSBuilder.exe`** (requer privilégios de Administrador para `DISM` e `bcdedit`).
 3. Forneça sua **ISO oficial do Windows 10/11** baixada diretamente da Microsoft (Pro, Enterprise ou Education para Dual Boot VHDX; qualquer edição para ISO/Pendrive).
 
 ---
 
-## ✨ Principais Recursos (`v1.0.0`)
+## ✨ Principais Recursos (`v1.0.1`)
 
 ### ⚡ 1. Dual Boot Gaming via VHDX (Sem Formatar e Sem Reparticionar!)
 - Cria um disco virtual nativo (`LumeStationOS.vhdx`) em qualquer SSD livre usando `DISM /Apply-Image` — **0 risco para suas partições existentes**.

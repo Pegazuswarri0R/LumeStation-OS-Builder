@@ -8,8 +8,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>LumeStationOSBuilder</AssemblyName>
     <RootNamespace>LumeStationOSBuilder</RootNamespace>
-    <Version>1.0.0</Version>
-    <InformationalVersion>1.0.0</InformationalVersion>
+    <Version>1.0.1</Version>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <Product>LumeStation OS Builder</Product>
     <Authors>Pegazuswarri0R</Authors>
     <Description>Criador oficial de Dual Boot (VHDX sem formatar) e ISO Gaming para o LumeStation OS.</Description>

@@ -35,7 +35,7 @@ public sealed class BuilderMainForm : Form
         _vhdx = new VhdxBuilderService(_bcd);
         _iso = new IsoBuilderService(_vhdx);
 
-        Text = "LumeStation OS Builder v1.0.0 — Dual Boot Gaming & ISO Creator";
+        Text = "LumeStation OS Builder v1.0.1 — Dual Boot Gaming & ISO Creator";
         Width = 1180;
         Height = 820;
         MinimumSize = new Size(960, 680);

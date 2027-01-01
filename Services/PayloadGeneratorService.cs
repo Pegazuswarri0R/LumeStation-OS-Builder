@@ -347,7 +347,9 @@ if (Test-Path 'C:\LumeStation\LumeStation.exe') {
 }
 Set-Content -Path 'C:\LumeStation\OS\cpu-sensor-v2-ready.flag' -Value (Get-Date -Format 'o') -Encoding ASCII
 Remove-Item 'C:\LumeStation\OS\pending-cpusensor-setup.flag' -Force -ErrorAction SilentlyContinue
-reg add 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' /v Shell /t REG_SZ /d '""C:\LumeStation\LumeStation.exe"" --console-os --shell-mode' /f | Out-Null
+$wlKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'
+if (-not (Test-Path $wlKey)) { New-Item -Path $wlKey -Force | Out-Null }
+Set-ItemProperty -Path $wlKey -Name 'Shell' -Value 'C:\LumeStation\LumeStation.exe --console-os --shell-mode' -Type String -Force
 ";
     }
 
@@ -405,7 +407,9 @@ if (Test-Path 'C:\LumeStation\LumeStation.exe') {
 
 # Remove pending flag and point Shell directly back to LumeStation.exe for instant future boots
 Remove-Item 'C:\LumeStation\OS\pending-gaming-setup.flag' -Force -ErrorAction SilentlyContinue
-reg add 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' /v Shell /t REG_SZ /d '""C:\LumeStation\LumeStation.exe"" --console-os --shell-mode' /f | Out-Null
+$wlKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'
+if (-not (Test-Path $wlKey)) { New-Item -Path $wlKey -Force | Out-Null }
+Set-ItemProperty -Path $wlKey -Name 'Shell' -Value 'C:\LumeStation\LumeStation.exe --console-os --shell-mode' -Type String -Force
 
 Write-Host ''
 Write-Host 'Tudo instalado com sucesso! Abrindo LumeStation...' -ForegroundColor Green
@@ -440,7 +444,9 @@ Start-Sleep -Seconds 2
         {
             sb.AppendLine("# Configure LumeStation as Official User Console OS Shell (No explorer.exe overhead!)");
             sb.AppendLine("if (Test-Path 'C:\\LumeStation\\LumeStation.exe') {");
-            sb.AppendLine("  reg add 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' /v Shell /t REG_SZ /d '\"C:\\LumeStation\\LumeStation.exe\" --console-os --shell-mode' /f | Out-Null");
+            sb.AppendLine("  $wlKey = 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon'");
+            sb.AppendLine("  if (-not (Test-Path $wlKey)) { New-Item -Path $wlKey -Force | Out-Null }");
+            sb.AppendLine("  Set-ItemProperty -Path $wlKey -Name 'Shell' -Value 'C:\\LumeStation\\LumeStation.exe --console-os --shell-mode' -Type String -Force");
             sb.AppendLine("  # Launch LumeStation immediately in Console OS mode");
             sb.AppendLine("  Start-Process 'C:\\LumeStation\\LumeStation.exe' -ArgumentList '--console-os --shell-mode' -WorkingDirectory 'C:\\LumeStation'");
             sb.AppendLine("}");
